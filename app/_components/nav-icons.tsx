@@ -112,13 +112,15 @@ export function SpotlightIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-/** Three columns of cards: the Spotlight board. */
+/**
+ * A panel split down the middle: the Spotlight board. One frame and one
+ * line, because anything busier blurs inside the 14px shortcut badge.
+ */
 export function BoardIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className}>
-      <rect x="3" y="3.5" width="3.6" height="13" rx="1.4" stroke="currentColor" strokeWidth="1.5" />
-      <rect x="8.2" y="3.5" width="3.6" height="8.5" rx="1.4" stroke="currentColor" strokeWidth="1.5" />
-      <rect x="13.4" y="3.5" width="3.6" height="11" rx="1.4" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="3" y="4" width="14" height="12" rx="3" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10 4v12" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
 }
