@@ -92,6 +92,10 @@ export async function deleteObject(key: string) {
  * the ceiling is far higher, so a download hands over the whole file and
  * only an open-ended range is chunked — a player asking for "everything from
  * here" doesn't need 50 MB in one response to start playing.
+ *
+ * A range with an end ("bytes=0-51769725") is always served in full. Safari
+ * asks for audio that way, and handed a short slice of what it asked for, it
+ * plays that slice and then stops: about 29 seconds of a 24-bit WAV.
  */
 const MAX_STREAM_BYTES = 8 * 1024 * 1024;
 
@@ -138,6 +142,7 @@ export async function objectResponse(
   const [, rawStart, rawEnd] = match;
   let start: number;
   let end: number;
+  let openEnded = false;
 
   if (rawStart === "") {
     // bytes=-N — the final N bytes.
@@ -152,7 +157,8 @@ export async function objectResponse(
     end = size - 1;
   } else {
     start = Number(rawStart);
-    end = rawEnd === "" ? size - 1 : Math.min(Number(rawEnd), size - 1);
+    openEnded = rawEnd === "";
+    end = openEnded ? size - 1 : Math.min(Number(rawEnd), size - 1);
   }
 
   if (!Number.isFinite(start) || start >= size || end < start) {
@@ -162,16 +168,12 @@ export async function objectResponse(
     });
   }
 
-  // Serve at most one chunk per request, even when more was asked for.
-  //
-  // `preload="metadata"` sends `Range: bytes=0-` — open-ended — which read
-  // literally means "the whole 52 MB master". Streaming that through the
-  // Worker burns CPU in proportion to the bytes and blows the limit, killing
-  // the isolate and every other request it was serving, which is how a page
-  // ends up as a 1102 because of an audio tag. Returning fewer bytes than
-  // asked for is explicitly allowed: the browser simply asks for the next
-  // range, and playback and seeking both still work.
-  const end_capped = Math.min(end, start + MAX_STREAM_BYTES - 1);
+  // An open-ended range gets at most one chunk. `preload="metadata"` sends
+  // `Range: bytes=0-`, which read literally means "the whole 52 MB master";
+  // Chrome and Firefox take the shorter answer and ask for the next range
+  // when they need it. A range with an end gets exactly what it asked for
+  // (see MAX_STREAM_BYTES), because Safari doesn't ask again.
+  const end_capped = openEnded ? Math.min(end, start + MAX_STREAM_BYTES - 1) : end;
   const length = end_capped - start + 1;
   const object = await env.MEDIA.get(key, { range: { offset: start, length } });
   if (!object) return null;
