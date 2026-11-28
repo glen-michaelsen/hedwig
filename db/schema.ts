@@ -687,6 +687,14 @@ export const spotlight = sqliteTable(
     publishedEmailSentAt: integer("published_email_sent_at", { mode: "timestamp" }),
     /** The nudge to share again, a week after the published email. Once. */
     reminderEmailSentAt: integer("reminder_email_sent_at", { mode: "timestamp" }),
+    /**
+     * When the admin ticked off sharing the live article on social media:
+     * the feed post and the story. The "For posting" column on the Spotlight
+     * board holds a live article until both are set. Admin-only, like the
+     * board itself; never shown to the release's owner.
+     */
+    socialPostDoneAt: integer("social_post_done_at", { mode: "timestamp" }),
+    socialStoryDoneAt: integer("social_story_done_at", { mode: "timestamp" }),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),

@@ -357,6 +357,54 @@ export async function deleteSpotlight(id: string) {
   await db.delete(spotlight).where(eq(spotlight.id, id));
 }
 
+/* --------------------------- admin: for posting -------------------------- */
+
+export type SocialKind = "post" | "story";
+
+/**
+ * Live articles not yet shared on social media as both a feed post and a
+ * story: the board's "For posting" column. An article ahead of its release
+ * date isn't live, so it waits here until the day. Admin only.
+ */
+export async function listSpotlightsForPosting() {
+  const db = await getDb();
+  return db
+    .select({
+      ...cardColumns,
+      ownerEmail: user.email,
+      socialPostDoneAt: spotlight.socialPostDoneAt,
+      socialStoryDoneAt: spotlight.socialStoryDoneAt,
+    })
+    .from(spotlight)
+    .innerJoin(pressRelease, eq(pressRelease.id, spotlight.releaseId))
+    .innerJoin(artist, eq(artist.id, pressRelease.artistId))
+    .innerJoin(user, eq(user.id, pressRelease.accountId))
+    .where(
+      and(
+        await isPubliclyVisible(),
+        or(isNull(spotlight.socialPostDoneAt), isNull(spotlight.socialStoryDoneAt)),
+      ),
+    )
+    // Longest live first: the oldest debt is the most overdue.
+    .orderBy(
+      sql`${pressRelease.releaseDate} is null`,
+      asc(pressRelease.releaseDate),
+      asc(spotlight.publishedAt),
+    );
+}
+
+export type PostingSpotlight = Awaited<ReturnType<typeof listSpotlightsForPosting>>[number];
+
+/** Tick or untick the feed post or the story for one article. */
+export async function setSocialDone(id: string, kind: SocialKind, done: boolean) {
+  const db = await getDb();
+  const value = done ? new Date() : null;
+  await db
+    .update(spotlight)
+    .set(kind === "post" ? { socialPostDoneAt: value } : { socialStoryDoneAt: value })
+    .where(eq(spotlight.id, id));
+}
+
 /* ------------------------------- public --------------------------------- */
 
 /**

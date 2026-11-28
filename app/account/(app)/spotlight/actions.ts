@@ -217,3 +217,12 @@ export async function sendNudgeAction(formData: FormData) {
   revalidatePath("/account/spotlight/board");
   redirect(`/account/spotlight/board/email/${releaseId}?sent=${sent ? (toMe ? "me" : "owner") : "failed"}`);
 }
+
+/** The board's "For posting" boxes: shared as a feed post, or as a story. */
+export async function toggleSocialAction(formData: FormData) {
+  await requireAdmin();
+  const kind = formData.get("kind");
+  if (kind !== "post" && kind !== "story") return;
+  await dal.setSocialDone(String(formData.get("spotlightId")), kind, formData.get("done") === "1");
+  revalidatePath("/account/spotlight/board");
+}

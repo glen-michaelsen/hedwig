@@ -8,21 +8,29 @@ import {
 } from "@/app/_components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { todayIso } from "@/lib/clock";
-import { listReleasesForBoard, type BoardRelease } from "@/lib/dal/spotlight";
+import {
+  listReleasesForBoard,
+  listSpotlightsForPosting,
+  type BoardRelease,
+  type PostingSpotlight,
+  type SocialKind,
+} from "@/lib/dal/spotlight";
 import { parseTagList } from "@/lib/press/taxonomy";
 import { missingOf, readinessHref, readinessOf, type ReadinessItem } from "@/lib/spotlight/readiness";
-import { planReleaseAction, skipReleaseAction, unplanReleaseAction } from "../actions";
+import { planReleaseAction, skipReleaseAction, toggleSocialAction, unplanReleaseAction } from "../actions";
 
 export const metadata = { title: "Spotlight board" };
 
 const KIND_LABELS = { single: "Single", ep: "EP", album: "Album" } as const;
 
 type Column = "needs-info" | "ready" | "planned";
+type ColumnKey = Column | "posting";
 
-const COLUMNS: { key: Column; title: string; body: string; dot: string }[] = [
+const COLUMNS: { key: ColumnKey; title: string; body: string; dot: string }[] = [
   { key: "needs-info", title: "Needs info", body: "Missing a cover or a press photo.", dot: "bg-amber-400" },
   { key: "ready", title: "Ready", body: "The essentials are in. Plan it, or skip it.", dot: "bg-emerald-500" },
   { key: "planned", title: "Planned to write", body: "Your own list. The owner can't see it.", dot: "bg-brand-500" },
+  { key: "posting", title: "For posting", body: "Live and waiting to be shared. Tick both to clear it.", dot: "bg-sky-500" },
 ];
 
 type Card = {
@@ -228,21 +236,124 @@ function BoardCard({ card, today }: { card: Card; today: string }) {
   );
 }
 
+/** The day an article went live: its release date, or the day it was published if that came later. */
+function liveDate(spotlight: PostingSpotlight) {
+  const published = spotlight.publishedAt ? spotlight.publishedAt.toISOString().slice(0, 10) : null;
+  const release = spotlight.releaseDate;
+  if (!release) return published;
+  if (!published) return release;
+  return published > release ? published : release;
+}
+
+function LiveChip({ date, today }: { date: string | null; today: string }) {
+  if (!date) return null;
+  const days = daysUntil(today, date);
+  const label = days <= 0 ? "Live today" : `Live since ${formatDate(date)}`;
+  const overdue = days >= 3;
+  return (
+    <span
+      className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+        overdue ? "bg-rose-500/12 text-rose-700" : "bg-emerald-500/10 text-emerald-700"
+      }`}
+    >
+      {label}
+    </span>
+  );
+}
+
+function SocialBox({ spotlightId, kind, done }: { spotlightId: string; kind: SocialKind; done: boolean }) {
+  const label = kind === "post" ? "Post" : "Story";
+  return (
+    <form action={toggleSocialAction} className="flex-1">
+      <input type="hidden" name="spotlightId" value={spotlightId} />
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="done" value={done ? "0" : "1"} />
+      <button
+        role="checkbox"
+        aria-checked={done}
+        className={`flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-semibold transition-colors ${focusable} ${
+          done
+            ? "border-brand-500/30 bg-brand-500/10 text-brand-700"
+            : "border-line bg-surface text-foreground hover:border-line-strong"
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className={`grid h-4 w-4 shrink-0 place-items-center rounded-md border ${
+            done ? "border-brand-600 bg-brand-600 text-white" : "border-line-strong bg-surface"
+          }`}
+        >
+          {done && (
+            <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3">
+              <path d="m3.5 8.5 3 3 6-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </span>
+        {label}
+      </button>
+    </form>
+  );
+}
+
+function PostingCard({ spotlight, today }: { spotlight: PostingSpotlight; today: string }) {
+  return (
+    <li className="rounded-3xl border border-line bg-surface p-4 shadow-soft">
+      <div className="flex items-start gap-3">
+        {spotlight.coverAssetId ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`/spotlight/image/${spotlight.coverAssetId}?size=sm`}
+            alt=""
+            className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+          />
+        ) : (
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-dashed border-line text-[10px] text-faint">
+            No art
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <Link
+            href={`/account/spotlight/${spotlight.id}`}
+            className={`block truncate rounded text-sm font-semibold text-foreground hover:text-brand-700 ${focusable}`}
+          >
+            {spotlight.releaseTitle}
+          </Link>
+          <p className="truncate text-xs text-muted">
+            {spotlight.artistName} · {KIND_LABELS[spotlight.releaseKind]}
+          </p>
+          <p className="truncate text-[11px] text-faint">{spotlight.ownerEmail}</p>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        <LiveChip date={liveDate(spotlight)} today={today} />
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        <SocialBox spotlightId={spotlight.id} kind="post" done={spotlight.socialPostDoneAt !== null} />
+        <SocialBox spotlightId={spotlight.id} kind="story" done={spotlight.socialStoryDoneAt !== null} />
+      </div>
+    </li>
+  );
+}
+
 /**
  * Every press kit still waiting for a Spotlight decision, as a board. The
  * first two columns follow the kit's own data; Planned is the admin's tag.
- * A card leaves the board when an article is written or it's skipped.
+ * A card leaves the board when an article is written or it's skipped. Once
+ * that article is live it comes back under For posting, until it's been
+ * shared as both a feed post and a story.
  */
 export default async function SpotlightBoardPage() {
   await requireAdmin("/account/spotlight/board");
-  const [releases, today] = await Promise.all([listReleasesForBoard(), todayIso()]);
+  const [releases, posting, today] = await Promise.all([listReleasesForBoard(), listSpotlightsForPosting(), todayIso()]);
   const cards = releases.map(toCard).sort(byDate(today));
 
   return (
     <>
       <PageHeader
         title="Spotlight board"
-        subtitle={`${cards.length} press kit${cards.length === 1 ? "" : "s"} waiting. A kit leaves the board once it's written or skipped.`}
+        subtitle={`${cards.length} press kit${cards.length === 1 ? "" : "s"} waiting, ${posting.length} article${posting.length === 1 ? "" : "s"} to share. A kit leaves the board once it's written or skipped, and its article comes back here when it goes live.`}
         action={
           <Link className={buttonQuiet} href="/account/spotlight">
             ← Spotlight
@@ -250,9 +361,9 @@ export default async function SpotlightBoardPage() {
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {COLUMNS.map((column) => {
-          const inColumn = cards.filter((card) => card.column === column.key);
+          const inColumn = column.key === "posting" ? posting : cards.filter((card) => card.column === column.key);
           return (
             <section key={column.key} aria-labelledby={`col-${column.key}`} className="rounded-4xl bg-surface-muted/60 p-3">
               <div className="px-2 pb-3 pt-1">
@@ -267,9 +378,11 @@ export default async function SpotlightBoardPage() {
                 <p className="rounded-3xl border border-dashed border-line px-4 py-8 text-center text-xs text-faint">Nothing here</p>
               ) : (
                 <ul className="space-y-3">
-                  {inColumn.map((card) => (
-                    <BoardCard key={card.release.id} card={card} today={today} />
-                  ))}
+                  {column.key === "posting"
+                    ? posting.map((spotlight) => <PostingCard key={spotlight.id} spotlight={spotlight} today={today} />)
+                    : cards
+                        .filter((card) => card.column === column.key)
+                        .map((card) => <BoardCard key={card.release.id} card={card} today={today} />)}
                 </ul>
               )}
             </section>
