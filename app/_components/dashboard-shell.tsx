@@ -114,7 +114,9 @@ export async function DashboardShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-5xl px-6 py-10 sm:px-8 sm:py-14">
+          {/* A page that needs the room, like a board of columns, wraps
+              itself in <div data-page-width="wide"> to drop the cap. */}
+          <div className="mx-auto w-full max-w-5xl px-6 py-10 has-[[data-page-width=wide]]:max-w-none sm:px-8 sm:py-14">
             {children}
           </div>
         </main>

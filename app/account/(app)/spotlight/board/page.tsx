@@ -350,7 +350,8 @@ export default async function SpotlightBoardPage() {
   const cards = releases.map(toCard).sort(byDate(today));
 
   return (
-    <>
+    // Full width: four columns don't fit the dashboard's usual reading width.
+    <div data-page-width="wide">
       <PageHeader
         title="Spotlight board"
         subtitle={`${cards.length} press kit${cards.length === 1 ? "" : "s"} waiting, ${posting.length} article${posting.length === 1 ? "" : "s"} to share. A kit leaves the board once it's written or skipped, and its article comes back here when it goes live.`}
@@ -389,6 +390,6 @@ export default async function SpotlightBoardPage() {
           );
         })}
       </div>
-    </>
+    </div>
   );
 }
