@@ -2,7 +2,7 @@ import { getAccount } from "@/lib/auth";
 import { getAsset } from "@/lib/dal/press";
 import { pressOwnerFor } from "@/lib/press/scope";
 import { downloadName } from "@/lib/press/naming";
-import { contentDisposition, getObject } from "@/lib/r2";
+import { objectResponse } from "@/lib/r2";
 import { getImageVariant } from "@/lib/press/images";
 import { isImageVariant, isResizableImage } from "@/lib/press/variants";
 
@@ -13,7 +13,10 @@ import { isImageVariant, isResizableImage } from "@/lib/press/variants";
  *
  * `?download` forces a save dialog and is the *only* way to get the original
  * bytes of an image: on screen an image is always a resized copy, picked with
- * `?size=sm|md|lg`. Everything else — audio, documents — streams as uploaded.
+ * `?size=sm|md|lg`. Everything else — audio, documents — streams as uploaded,
+ * through objectResponse, so the player can ask for byte ranges: without
+ * that, a WAV comes down as one 50 MB response, the scrubber can't jump
+ * past what has arrived, and a dropped stream ends playback.
  */
 export async function GET(
   request: Request,
@@ -56,19 +59,12 @@ export async function GET(
     // No variant: fall through and serve the original rather than nothing.
   }
 
-  const object = await getObject(asset.r2Key);
-  if (!object) return new Response("Not found", { status: 404 });
-
-  return new Response(object.body, {
-    headers: {
-      "content-type": asset.contentType,
-      "content-length": String(object.size),
-      "content-disposition": contentDisposition(
-        wantsDownload ? "attachment" : "inline",
-        downloadName(asset),
-      ),
-      "cache-control": "private, max-age=300",
-      etag: object.httpEtag,
-    },
+  const response = await objectResponse(asset.r2Key, request, {
+    contentType: asset.contentType,
+    filename: downloadName(asset),
+    download: wantsDownload,
+    cacheControl: "private, max-age=300",
   });
+
+  return response ?? new Response("Not found", { status: 404 });
 }

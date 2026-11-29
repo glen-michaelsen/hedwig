@@ -115,7 +115,7 @@ export async function objectResponse(
 
   const size = head.size;
   const disposition = options.filename
-    ? `${options.download ? "attachment" : "inline"}; filename="${options.filename.replace(/["\\]/g, "")}"`
+    ? contentDisposition(options.download ? "attachment" : "inline", options.filename)
     : undefined;
 
   const baseHeaders: Record<string, string> = {
