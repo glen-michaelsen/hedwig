@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Hearts } from "../hearts";
-import { focusable } from "../ui";
+import { container, focusable } from "../ui";
 
 export type CarouselSpotlight = {
   id: string;
@@ -17,6 +17,9 @@ export type CarouselSpotlight = {
 };
 
 const AUTOPLAY_MS = 6000;
+
+/** The page's text column edge: the 64rem container with its 2rem padding, never under 1.5rem. */
+const EDGE = "max(1.5rem, calc((100vw - 64rem) / 2 + 2rem))";
 
 /**
  * The latest Spotlights as big photo cards, swiped or stepped through.
@@ -35,11 +38,12 @@ export function SpotlightCarousel({ items }: { items: CarouselSpotlight[] }) {
 
   const slides = () => Array.from(strip.current?.children ?? []) as HTMLElement[];
 
+  // Measured from the first card, so any card lands where the first one sits.
   const goTo = useCallback((index: number) => {
     const el = strip.current;
-    const slide = (Array.from(el?.children ?? []) as HTMLElement[])[index];
-    if (!el || !slide) return;
-    el.scrollTo({ left: slide.offsetLeft - el.offsetLeft, behavior: "smooth" });
+    const cards = Array.from(el?.children ?? []) as HTMLElement[];
+    if (!el || !cards[index]) return;
+    el.scrollTo({ left: cards[index].offsetLeft - cards[0].offsetLeft, behavior: "smooth" });
   }, []);
 
   // Which card is in front, and whether the arrows have anywhere to go.
@@ -52,7 +56,7 @@ export function SpotlightCarousel({ items }: { items: CarouselSpotlight[] }) {
       let nearest = 0;
       let best = Infinity;
       cards.forEach((card, index) => {
-        const distance = Math.abs(card.offsetLeft - el.offsetLeft - el.scrollLeft);
+        const distance = Math.abs(card.offsetLeft - cards[0].offsetLeft - el.scrollLeft);
         if (distance < best) {
           best = distance;
           nearest = index;
@@ -90,17 +94,21 @@ export function SpotlightCarousel({ items }: { items: CarouselSpotlight[] }) {
       onFocusCapture={() => setHandsOn(true)}
       onPointerDown={() => setHandsOn(true)}
     >
+      {/* Full width, starting in line with the page's text column and
+          running off the right edge. Room below for the cards' shadow,
+          which the scroll box would otherwise cut. */}
       <ul
         ref={strip}
         aria-label="Latest Spotlights"
-        className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8"
+        style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }}
+        className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pt-2 pb-14"
       >
         {items.map((item, index) => (
           <li
             key={item.id}
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${items.length}`}
-            className="w-[84%] shrink-0 snap-start sm:w-[58%] lg:w-[44%]"
+            className="w-[82vw] max-w-[34rem] shrink-0 snap-start sm:w-[56vw]"
           >
             <Link
               href={`/spotlight/${item.slug}`}
@@ -147,7 +155,7 @@ export function SpotlightCarousel({ items }: { items: CarouselSpotlight[] }) {
       </ul>
 
       {items.length > 1 && (
-        <div className="mt-6 flex items-center justify-between gap-4">
+        <div className={`${container} -mt-6 flex items-center justify-between gap-4`}>
           <div className="flex flex-wrap gap-2">
             {items.map((item, index) => (
               <button

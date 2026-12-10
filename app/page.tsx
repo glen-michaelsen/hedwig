@@ -143,7 +143,7 @@ function Hero() {
 
           <div className="relative flex min-w-0 justify-center lg:justify-end">
             <div aria-hidden className="absolute inset-10 -z-10 rounded-full bg-brand-300/40 blur-3xl" />
-            <div className="float-slow">
+            <div className="float-slow text-foreground">
               <DashboardMockup />
             </div>
           </div>
@@ -316,8 +316,8 @@ function Spotlight({
   }));
 
   return (
-    <section className={`${container} py-24 sm:py-32`}>
-      <div className="flex flex-wrap items-end justify-between gap-6">
+    <section className="py-24 sm:py-32">
+      <div className={`${container} flex flex-wrap items-end justify-between gap-6`}>
         <div className="max-w-xl">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-brand-600">
             🔦 Spotlight
@@ -338,8 +338,10 @@ function Spotlight({
       </div>
 
       {recent.length === 0 ? (
-        <p className="mt-10 rounded-4xl border border-dashed border-line px-6 py-14 text-center text-sm text-muted">
-          The first piece is being written.
+        <p className={`${container} mt-10`}>
+          <span className="block rounded-4xl border border-dashed border-line px-6 py-14 text-center text-sm text-muted">
+            The first piece is being written.
+          </span>
         </p>
       ) : (
         <div className="mt-10">
