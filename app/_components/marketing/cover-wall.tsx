@@ -1,10 +1,4 @@
-import Link from "next/link";
-import { Hearts } from "../hearts";
-import { focusable } from "../ui";
-
 export type WallCover = { coverAssetId: string };
-
-export type WallFeature = { slug: string; artistName: string; rating: number };
 
 const COLUMNS = 4;
 /** Covers per column before it repeats: enough to run past the hero's height. */
@@ -64,18 +58,5 @@ export function CoverWall({ covers }: { covers: WallCover[] }) {
         ))}
       </div>
     </div>
-  );
-}
-
-/** The latest review, floating over the wall: artist and hearts, linking to it. */
-export function CoverWallChip({ feature, className = "" }: { feature: WallFeature; className?: string }) {
-  return (
-    <Link
-      href={`/spotlight/${feature.slug}`}
-      className={`float-slow inline-flex items-center gap-3 rounded-full bg-white px-5 py-3 text-sm font-medium text-foreground shadow-xl shadow-black/25 ${focusable} ${className}`}
-    >
-      <span className="max-w-[10rem] truncate">{feature.artistName}</span>
-      <Hearts rating={feature.rating} className="h-3.5 w-3.5" />
-    </Link>
   );
 }

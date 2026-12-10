@@ -1,11 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  CoverWall,
-  CoverWallChip,
-  type WallCover,
-  type WallFeature,
-} from "./_components/marketing/cover-wall";
+import { CoverWall, type WallCover } from "./_components/marketing/cover-wall";
+import { CoverWallChip, type WallFeature } from "./_components/marketing/cover-wall-chip";
 import { SpotlightCarousel } from "./_components/marketing/spotlight-carousel";
 import { SiteFooter, SiteHeader } from "./_components/site-header";
 import {
@@ -97,7 +93,7 @@ export const dynamic = "force-dynamic";
  * drifting beside it. All of it stands still for anyone who asks for
  * reduced motion.
  */
-function Hero({ covers, feature }: { covers: WallCover[]; feature: WallFeature | null }) {
+function Hero({ covers, features }: { covers: WallCover[]; features: WallFeature[] }) {
   return (
     <section className="relative isolate overflow-hidden bg-brand-900 pt-20 text-white sm:pt-28 lg:pb-28">
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-br from-brand-600 via-brand-800 to-brand-950" />
@@ -110,7 +106,7 @@ function Hero({ covers, feature }: { covers: WallCover[]; feature: WallFeature |
           the screen edge, and bleeds off the top and bottom. */}
       <div className="absolute inset-y-0 right-0 left-[calc(50%+3rem)] hidden lg:block">
         <CoverWall covers={covers} />
-        {feature && <CoverWallChip feature={feature} className="absolute bottom-14 left-24" />}
+        <CoverWallChip features={features} className="absolute bottom-14 left-24" />
       </div>
 
       <div className={container}>
@@ -159,7 +155,7 @@ function Hero({ covers, feature }: { covers: WallCover[]; feature: WallFeature |
       {/* Phones and tablets: the wall as a band under the text, edge to edge. */}
       <div className="relative mt-14 h-[22rem] overflow-hidden sm:h-[28rem] lg:hidden">
         <CoverWall covers={covers} />
-        {feature && <CoverWallChip feature={feature} className="absolute bottom-6 left-6 sm:left-8" />}
+        <CoverWallChip features={features} className="absolute bottom-6 left-6 sm:left-8" />
       </div>
     </section>
   );
@@ -398,10 +394,12 @@ export default async function LandingPage() {
   const spotlights = await listPublishedSpotlights();
   const withCovers = spotlights.filter((article) => article.coverAssetId);
   const covers = withCovers.slice(0, 15).map((article) => ({ coverAssetId: article.coverAssetId! }));
-  const latest = withCovers[0];
-  const feature = latest
-    ? { slug: latest.slug, artistName: latest.artistName, rating: latest.rating }
-    : null;
+  const features = withCovers.slice(0, 5).map((article) => ({
+    slug: article.slug,
+    artistName: article.artistName,
+    releaseTitle: article.releaseTitle,
+    rating: article.rating,
+  }));
 
   return (
     <>
@@ -413,7 +411,7 @@ export default async function LandingPage() {
       />
       <SiteHeader />
       <main className="flex-1">
-        <Hero covers={covers} feature={feature} />
+        <Hero covers={covers} features={features} />
         <Spotlight articles={spotlights} />
         <Tools />
         <Faq />
