@@ -25,9 +25,11 @@ const STAGGER = ["0rem", "-7rem", "-3rem", "-10rem"];
 export function CoverWall({ covers }: { covers: WallCover[] }) {
   if (covers.length === 0) return null;
 
-  // Shifted per row too, so a short list doesn't line up across columns.
+  // Consecutive covers down each column, each column starting further
+  // along the list, so even a handful of covers never stacks one cover on
+  // itself or lines up across columns.
   const columns = Array.from({ length: COLUMNS }, (_, column) =>
-    Array.from({ length: PER_COLUMN }, (_, row) => covers[(row * COLUMNS + column + row) % covers.length]),
+    Array.from({ length: PER_COLUMN }, (_, row) => covers[(column * 3 + row) % covers.length]),
   );
 
   return (
