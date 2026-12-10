@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { DashboardMockup } from "./_components/marketing/dashboard-mockup";
-import { Hearts } from "./_components/hearts";
+import { SpotlightCarousel } from "./_components/marketing/spotlight-carousel";
 import { SiteFooter, SiteHeader } from "./_components/site-header";
 import {
   button,
@@ -86,25 +86,35 @@ export const dynamic = "force-dynamic";
 
 /* -------------------------------- sections ------------------------------- */
 
+/**
+ * Deep purple with light drifting through it (.aurora in globals.css), a
+ * shine across the words that matter, and the dashboard floating. All of
+ * it stands still for anyone who asks for reduced motion.
+ */
 function Hero() {
   return (
-    <section className="relative isolate overflow-hidden pt-20 pb-24 sm:pt-28 sm:pb-32">
-      <div className="brand-wash" />
+    <section className="relative isolate overflow-hidden bg-brand-900 pt-20 pb-24 text-white sm:pt-28 sm:pb-32">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-br from-brand-600 via-brand-800 to-brand-950" />
+      <div aria-hidden className="aurora">
+        <span />
+        <span />
+        <span />
+      </div>
       <div className={container}>
         <div className="grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-muted shadow-soft">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/85 backdrop-blur">
               <span aria-hidden>🎵</span>
               The Musician Tool Box
             </span>
 
-            <h1 className="mt-7 text-5xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-6xl">
+            <h1 className="mt-7 text-5xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-6xl lg:text-7xl">
               Making life{" "}
-              <span className="text-brand-600">simpler and more efficient</span>{" "}
+              <span className="text-shine">simpler and more efficient</span>{" "}
               for musicians.
             </h1>
 
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted text-pretty">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75 text-pretty">
               Music is a passion. For many of us, it is also a dream to make
               a living from it. Being a musician means handling a lot of
               things. We are a small helper, but we want to make your life a
@@ -112,21 +122,30 @@ function Hero() {
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-3.5">
-              <Link href="/account/signup" className={`${button} ${buttonLarge}`}>
+              <Link
+                href="/account/signup"
+                className={`inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-base font-semibold text-brand-800 shadow-xl shadow-black/25 transition-all hover:-translate-y-px hover:bg-brand-50 ${focusable}`}
+              >
                 Create your account
               </Link>
-              <Link href="/login" className={`${buttonGhost} ${buttonLarge}`}>
+              <Link
+                href="/login"
+                className={`inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/5 px-7 py-3.5 text-base font-medium text-white backdrop-blur transition-all hover:-translate-y-px hover:bg-white/12 ${focusable}`}
+              >
                 I&rsquo;m a student
               </Link>
             </div>
 
-            <p className="mt-6 text-sm text-muted">
+            <p className="mt-6 text-sm text-white/60">
               Free for musicians and students. Students never need an account.
             </p>
           </div>
 
-          <div className="flex min-w-0 justify-center lg:justify-end">
-            <DashboardMockup />
+          <div className="relative flex min-w-0 justify-center lg:justify-end">
+            <div aria-hidden className="absolute inset-10 -z-10 rounded-full bg-brand-300/40 blur-3xl" />
+            <div className="float-slow">
+              <DashboardMockup />
+            </div>
           </div>
         </div>
       </div>
@@ -134,31 +153,52 @@ function Hero() {
   );
 }
 
-/** Who's behind it, in a few lines, before the tools. */
+/**
+ * Who's behind it, near the end, once the page has shown what Trenodo
+ * does. A big portrait over an offset purple panel, so it reads as a
+ * person rather than a footnote.
+ */
 function AboutMe() {
   return (
-    <section className={`${containerNarrow} pb-24 sm:pb-32`}>
-      <div className="flex flex-col items-center gap-8 rounded-5xl border border-line bg-surface p-8 text-center shadow-soft sm:flex-row sm:items-center sm:gap-10 sm:p-12 sm:text-left">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/about/glen.jpg"
-          alt="Glen Michaelsen, the musician and teacher behind Trenodo"
-          width={640}
-          height={640}
-          className="h-40 w-40 shrink-0 rounded-4xl object-cover shadow-lift sm:h-44 sm:w-44"
-        />
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-brand-600">
-            👋 About me
-          </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Hi, I&rsquo;m Glen
-          </h2>
-          <p className="mt-4 text-lg leading-relaxed text-muted text-pretty">
-            A hobby musician and music teacher from Denmark. I play guitar,
-            write songs and sing. I started Trenodo to help musicians, and to
-            bring a little more harmony to the music industry. 🎶
-          </p>
+    <section className="relative isolate overflow-hidden py-24 sm:py-32">
+      <div className={container}>
+        <div className="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+          <div className="relative mx-auto w-full max-w-sm lg:max-w-md">
+            <div
+              aria-hidden
+              className="absolute inset-0 translate-x-4 translate-y-4 rotate-3 rounded-5xl bg-linear-to-br from-brand-500 to-brand-800 sm:translate-x-6 sm:translate-y-6"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/authors/glen-michaelsen.jpg"
+              alt="Glen Michaelsen, the musician and teacher behind Trenodo"
+              width={1000}
+              height={1000}
+              loading="lazy"
+              className="relative aspect-square w-full rounded-5xl object-cover shadow-float"
+            />
+            <span className="absolute -bottom-5 left-6 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-lift">
+              <span aria-hidden>🎸</span>
+              Musician and teacher
+            </span>
+          </div>
+
+          <div className="text-center lg:text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-brand-600">
+              👋 About me
+            </p>
+            <h2 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+              Hi, I&rsquo;m <span className="text-brand-600">Glen</span>
+            </h2>
+            <p className="mx-auto mt-6 max-w-xl text-xl leading-relaxed text-muted text-pretty lg:mx-0">
+              A hobby musician and music teacher from Denmark. I play guitar,
+              write songs and sing. I started Trenodo to help musicians, and to
+              bring a little more harmony to the music industry. 🎶
+            </p>
+            <Link href="/authors/glen-michaelsen" className={`mt-8 ${buttonGhost} ${buttonLarge}`}>
+              More about me <span aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>
@@ -255,17 +295,25 @@ function Tools() {
 }
 
 /**
- * A short editorial teaser, not a full index — that lives at /spotlight.
- * The story here is the whole point of the ticket: there's more good music
- * out there than anyone has time to hear, and this is one small attempt to
- * point a few more ears at a few more of it.
+ * The latest Spotlights, right under the hero: the reviews are the part of
+ * Trenodo a visitor can enjoy before signing up for anything. A carousel,
+ * so the photos, the artists and the ratings each get room.
  */
 function Spotlight({
   articles,
 }: {
   articles: Awaited<ReturnType<typeof listPublishedSpotlights>>;
 }) {
-  const recent = articles.slice(0, 3);
+  const recent = articles.slice(0, 8).map((article) => ({
+    id: article.id,
+    slug: article.slug,
+    headline: article.headline,
+    rating: article.rating,
+    artistName: article.artistName,
+    releaseTitle: article.releaseTitle,
+    photoAssetId: article.headerAssetId ?? article.coverAssetId,
+    coverAssetId: article.coverAssetId,
+  }));
 
   return (
     <section className={`${container} py-24 sm:py-32`}>
@@ -274,7 +322,7 @@ function Spotlight({
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-brand-600">
             🔦 Spotlight
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance">
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             So much great music isn&rsquo;t getting enough listens.
           </h2>
           <p className="mt-4 text-[15px] leading-relaxed text-muted text-pretty">
@@ -294,34 +342,8 @@ function Spotlight({
           The first piece is being written.
         </p>
       ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          {recent.map((article) => (
-            <Link
-              key={article.id}
-              href={`/spotlight/${article.slug}`}
-              className={`group block rounded-4xl ${focusable}`}
-            >
-              <div className="aspect-4/3 w-full overflow-hidden rounded-3xl bg-surface-muted">
-                {(article.headerAssetId ?? article.coverAssetId) && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/spotlight/image/${article.headerAssetId ?? article.coverAssetId}?size=md`}
-                    alt=""
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
-              </div>
-              <p className="mt-4 text-xs font-medium uppercase tracking-[0.12em] text-muted">
-                {article.artistName}
-              </p>
-              <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-balance transition-colors group-hover:text-brand-700">
-                {article.headline}
-              </h3>
-              <div className="mt-2.5">
-                <Hearts rating={article.rating} className="h-3.5 w-3.5" />
-              </div>
-            </Link>
-          ))}
+        <div className="mt-10">
+          <SpotlightCarousel items={recent} />
         </div>
       )}
     </section>
@@ -372,10 +394,10 @@ export default async function LandingPage() {
       <SiteHeader />
       <main className="flex-1">
         <Hero />
-        <AboutMe />
-        <Tools />
         <Spotlight articles={spotlights} />
+        <Tools />
         <Faq />
+        <AboutMe />
         <ClosingCta />
       </main>
       <SiteFooter />

@@ -30,6 +30,8 @@
   --color-brand-700: oklch(0.478 0.138 300);
   --color-brand-800: oklch(0.406 0.112 300);
   --color-brand-900: oklch(0.346 0.09 300);
+  /* The deep end of the landing page hero. */
+  --color-brand-950: oklch(0.26 0.07 300);
 
   --radius-2xl: 1rem;
   --radius-3xl: 1.375rem;
@@ -204,12 +206,129 @@ input[type="color"]::-moz-color-swatch {
   animation: rise-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* The landing page hero: light drifting slowly across deep purple, a
+   shine across the highlighted words, and the mockup floating. Each loop
+   is long and soft, so it reads as atmosphere rather than motion. */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.aurora span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  will-change: transform;
+}
+
+.aurora span:nth-child(1) {
+  width: 38rem;
+  height: 38rem;
+  top: -14rem;
+  left: -10rem;
+  background: var(--color-brand-400);
+  opacity: 0.55;
+  animation: aurora-a 22s ease-in-out infinite alternate;
+}
+
+.aurora span:nth-child(2) {
+  width: 30rem;
+  height: 30rem;
+  bottom: -14rem;
+  right: -6rem;
+  background: oklch(0.68 0.19 340);
+  opacity: 0.4;
+  animation: aurora-b 26s ease-in-out infinite alternate;
+}
+
+.aurora span:nth-child(3) {
+  width: 24rem;
+  height: 24rem;
+  top: 20%;
+  right: 25%;
+  background: oklch(0.86 0.08 55);
+  opacity: 0.22;
+  animation: aurora-c 30s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-a {
+  to {
+    transform: translate(14rem, 8rem) scale(1.15);
+  }
+}
+
+@keyframes aurora-b {
+  to {
+    transform: translate(-16rem, -6rem) scale(1.2);
+  }
+}
+
+@keyframes aurora-c {
+  to {
+    transform: translate(-10rem, 10rem) scale(0.85);
+  }
+}
+
+.text-shine {
+  background: linear-gradient(
+    100deg,
+    var(--color-brand-200) 0%,
+    var(--color-brand-200) 35%,
+    #ffffff 50%,
+    var(--color-brand-200) 65%,
+    var(--color-brand-200) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shine 7s ease-in-out infinite;
+}
+
+@keyframes text-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+.float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+@keyframes float-slow {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* A scroll strip without a visible scrollbar (the Spotlight carousel). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Endless loops at 0.01ms would flicker; these stand still instead. */
+  .aurora span,
+  .text-shine,
+  .float-slow {
+    animation: none !important;
   }
 }
 
