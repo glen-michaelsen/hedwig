@@ -112,12 +112,7 @@ function Hero({ covers, features }: { covers: WallCover[]; features: WallFeature
       <div className={container}>
         <div className="flex min-h-0 items-center lg:min-h-[38rem]">
           <div className="max-w-xl lg:max-w-[34rem]">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/85 backdrop-blur">
-              <span aria-hidden>🎵</span>
-              The Musician Tool Box
-            </span>
-
-            <h1 className="mt-7 text-5xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-6xl lg:text-7xl">
+            <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-6xl lg:text-7xl">
               Making life{" "}
               <span className="text-shine">simpler and more efficient</span>{" "}
               for musicians.
