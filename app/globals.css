@@ -303,18 +303,6 @@ input[type="color"]::-moz-color-swatch {
 
 /* The hero's wall of Spotlight covers: each column holds its covers
    twice over, so moving it by half its height loops without a seam. */
-/* Fades out on all four sides: two gradients, kept where both are opaque. */
-.cover-wall {
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent, black 18%, black 82%, transparent),
-    linear-gradient(to right, transparent, black 14%, black 86%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent, black 18%, black 82%, transparent),
-    linear-gradient(to right, transparent, black 14%, black 86%, transparent);
-  mask-composite: intersect;
-}
-
 .cover-column-up {
   animation: cover-up var(--cover-speed, 44s) linear infinite;
 }

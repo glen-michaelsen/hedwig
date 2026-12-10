@@ -1,6 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CoverWall, type WallCover, type WallFeature } from "./_components/marketing/cover-wall";
+import {
+  CoverWall,
+  CoverWallChip,
+  type WallCover,
+  type WallFeature,
+} from "./_components/marketing/cover-wall";
 import { SpotlightCarousel } from "./_components/marketing/spotlight-carousel";
 import { SiteFooter, SiteHeader } from "./_components/site-header";
 import {
@@ -94,16 +99,23 @@ export const dynamic = "force-dynamic";
  */
 function Hero({ covers, feature }: { covers: WallCover[]; feature: WallFeature | null }) {
   return (
-    <section className="relative isolate overflow-hidden bg-brand-900 pt-20 pb-24 text-white sm:pt-28 sm:pb-32">
+    <section className="relative isolate overflow-hidden bg-brand-900 pt-20 text-white sm:pt-28 lg:pb-28">
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-br from-brand-600 via-brand-800 to-brand-950" />
       <div aria-hidden className="aurora">
         <span />
         <span />
         <span />
       </div>
+      {/* The wall fills the right of the hero, from just past the text to
+          the screen edge, and bleeds off the top and bottom. */}
+      <div className="absolute inset-y-0 right-0 left-[calc(50%+3rem)] hidden lg:block">
+        <CoverWall covers={covers} />
+        {feature && <CoverWallChip feature={feature} className="absolute bottom-14 left-24" />}
+      </div>
+
       <div className={container}>
-        <div className="grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="max-w-2xl">
+        <div className="flex min-h-0 items-center lg:min-h-[38rem]">
+          <div className="max-w-xl lg:max-w-[34rem]">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/85 backdrop-blur">
               <span aria-hidden>🎵</span>
               The Musician Tool Box
@@ -141,12 +153,13 @@ function Hero({ covers, feature }: { covers: WallCover[]; feature: WallFeature |
               Free for musicians and students. Students never need an account.
             </p>
           </div>
-
-          <div className="relative flex min-w-0 justify-center lg:justify-end">
-            <div aria-hidden className="absolute inset-10 -z-10 rounded-full bg-brand-300/30 blur-3xl" />
-            <CoverWall covers={covers} feature={feature} />
-          </div>
         </div>
+      </div>
+
+      {/* Phones and tablets: the wall as a band under the text, edge to edge. */}
+      <div className="relative mt-14 h-[22rem] overflow-hidden sm:h-[28rem] lg:hidden">
+        <CoverWall covers={covers} />
+        {feature && <CoverWallChip feature={feature} className="absolute bottom-6 left-6 sm:left-8" />}
       </div>
     </section>
   );
