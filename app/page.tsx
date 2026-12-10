@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { DashboardMockup } from "./_components/marketing/dashboard-mockup";
+import { CoverWall, type WallCover, type WallFeature } from "./_components/marketing/cover-wall";
 import { SpotlightCarousel } from "./_components/marketing/spotlight-carousel";
 import { SiteFooter, SiteHeader } from "./_components/site-header";
 import {
@@ -88,10 +88,11 @@ export const dynamic = "force-dynamic";
 
 /**
  * Deep purple with light drifting through it (.aurora in globals.css), a
- * shine across the words that matter, and the dashboard floating. All of
- * it stands still for anyone who asks for reduced motion.
+ * shine across the words that matter, and a wall of Spotlight covers
+ * drifting beside it. All of it stands still for anyone who asks for
+ * reduced motion.
  */
-function Hero() {
+function Hero({ covers, feature }: { covers: WallCover[]; feature: WallFeature | null }) {
   return (
     <section className="relative isolate overflow-hidden bg-brand-900 pt-20 pb-24 text-white sm:pt-28 sm:pb-32">
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-br from-brand-600 via-brand-800 to-brand-950" />
@@ -142,10 +143,8 @@ function Hero() {
           </div>
 
           <div className="relative flex min-w-0 justify-center lg:justify-end">
-            <div aria-hidden className="absolute inset-10 -z-10 rounded-full bg-brand-300/40 blur-3xl" />
-            <div className="float-slow text-foreground">
-              <DashboardMockup />
-            </div>
+            <div aria-hidden className="absolute inset-10 -z-10 rounded-full bg-brand-300/30 blur-3xl" />
+            <CoverWall covers={covers} feature={feature} />
           </div>
         </div>
       </div>
@@ -384,6 +383,12 @@ function ClosingCta() {
 
 export default async function LandingPage() {
   const spotlights = await listPublishedSpotlights();
+  const withCovers = spotlights.filter((article) => article.coverAssetId);
+  const covers = withCovers.slice(0, 15).map((article) => ({ coverAssetId: article.coverAssetId! }));
+  const latest = withCovers[0];
+  const feature = latest
+    ? { slug: latest.slug, artistName: latest.artistName, rating: latest.rating }
+    : null;
 
   return (
     <>
@@ -395,7 +400,7 @@ export default async function LandingPage() {
       />
       <SiteHeader />
       <main className="flex-1">
-        <Hero />
+        <Hero covers={covers} feature={feature} />
         <Spotlight articles={spotlights} />
         <Tools />
         <Faq />

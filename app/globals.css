@@ -301,6 +301,36 @@ input[type="color"]::-moz-color-swatch {
   animation: float-slow 7s ease-in-out infinite;
 }
 
+/* The hero's wall of Spotlight covers: each column holds its covers
+   twice over, so moving it by half its height loops without a seam. */
+.cover-wall {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+
+.cover-column-up {
+  animation: cover-up var(--cover-speed, 44s) linear infinite;
+}
+
+.cover-column-down {
+  animation: cover-down var(--cover-speed, 50s) linear infinite;
+}
+
+@keyframes cover-up {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes cover-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @keyframes float-slow {
   50% {
     transform: translateY(-12px);
@@ -327,7 +357,9 @@ input[type="color"]::-moz-color-swatch {
   /* Endless loops at 0.01ms would flicker; these stand still instead. */
   .aurora span,
   .text-shine,
-  .float-slow {
+  .float-slow,
+  .cover-column-up,
+  .cover-column-down {
     animation: none !important;
   }
 }
