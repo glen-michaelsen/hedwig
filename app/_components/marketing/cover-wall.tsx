@@ -30,7 +30,7 @@ export function CoverWall({ covers, feature }: { covers: WallCover[]; feature: W
     <div className="relative w-full max-w-lg">
       <div
         aria-hidden
-        className="cover-wall h-[26rem] overflow-hidden sm:h-[32rem] lg:h-[36rem]"
+        className="cover-wall h-[22rem] overflow-hidden sm:h-[32rem] lg:h-[36rem]"
       >
         <div className="flex -rotate-6 scale-110 justify-center gap-4">
           {columns.map((column, index) => (
