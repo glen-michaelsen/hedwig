@@ -100,6 +100,15 @@ export default async function SpotlightIndexPage() {
             >
               See how to get featured →
             </Link>
+            <span className="mx-2 text-faint" aria-hidden>
+              ·
+            </span>
+            <Link
+              href="/spotlight/transparency"
+              className={`font-medium text-brand-600 hover:underline ${focusable} rounded`}
+            >
+              Who we write about, in numbers →
+            </Link>
           </p>
         </div>
 

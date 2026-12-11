@@ -23,10 +23,11 @@ export const featureItems: NavItem[] = [
   { href: "/ideas", label: "Ideas" },
 ];
 
-/** Spotlight: the articles, the lists they're sorted into, and how to get in. */
+/** Spotlight: the articles, the lists they're sorted into, who's in them, and how to get in. */
 export const spotlightItems: NavItem[] = [
   { href: "/spotlight", label: "Articles" },
   { href: "/discover", label: "Discover" },
+  { href: "/spotlight/transparency", label: "In numbers" },
   { href: "/spotlight/get-featured", label: "Get featured" },
 ];
 
