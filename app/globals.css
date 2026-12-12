@@ -71,6 +71,9 @@
      comes from size and weight rather than from fading the text out. */
   --app-muted: oklch(0.44 0.021 62);
   --app-faint: oklch(0.5 0.019 62);
+  /* Placeholders are the exception: an example in an empty field has to
+     read as an example, and at text-grey it looks already filled in. */
+  --app-placeholder: oklch(0.74 0.012 62);
   --app-border: oklch(0.912 0.01 78);
   --app-border-strong: oklch(0.848 0.014 78);
 
@@ -104,6 +107,7 @@
   --color-foreground: var(--app-foreground);
   --color-muted: var(--app-muted);
   --color-faint: var(--app-faint);
+  --color-placeholder: var(--app-placeholder);
   --color-line: var(--app-border);
   --color-line-strong: var(--app-border-strong);
 
@@ -380,5 +384,11 @@ input[type="color"]::-moz-color-swatch {
   summary,
   label[for] {
     cursor: pointer;
+  }
+
+  /* Fields styled outside `inputBase` get the same placeholder grey. */
+  ::placeholder {
+    color: var(--app-placeholder);
+    opacity: 1;
   }
 }

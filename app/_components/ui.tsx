@@ -23,8 +23,11 @@ export const focusable =
  * focus for any field under 16px, and every text field, select and textarea
  * in the app shares this base. `sm:text-sm` brings back the tighter desktop
  * size, where there's no touch keyboard to trigger it.
+ *
+ * `aria-invalid` turns the border red, so a field marked invalid for screen
+ * readers is the same field that looks invalid. Pair it with <FieldError>.
  */
-export const inputBase = `rounded-2xl border border-line bg-surface px-4 py-3 text-base sm:text-sm text-foreground placeholder:text-faint transition-colors hover:border-line-strong focus:border-brand-400 ${focusable}`;
+export const inputBase = `rounded-2xl border border-line bg-surface px-4 py-3 text-base sm:text-sm text-foreground placeholder:text-placeholder transition-colors hover:border-line-strong focus:border-brand-400 aria-invalid:border-rose-400 aria-invalid:hover:border-rose-500 aria-invalid:focus:border-rose-500 ${focusable}`;
 
 export const input = `${inputBase} w-full`;
 
@@ -148,6 +151,16 @@ export function Empty({ children }: { children: ReactNode }) {
     <div className="rounded-4xl border border-dashed border-line px-6 py-14 text-center text-sm text-muted">
       {children}
     </div>
+  );
+}
+
+/** The small line under a field that says what's wrong with it. */
+export function FieldError({ id, children }: { id: string; children?: ReactNode }) {
+  if (!children) return null;
+  return (
+    <p id={id} className="mt-1.5 text-xs text-rose-700">
+      {children}
+    </p>
   );
 }
 
