@@ -62,6 +62,7 @@ export default async function EditReleasePage({
             title: release.title,
             kind: release.kind,
             url: release.url,
+            filesUrl: release.filesUrl,
             releaseDate: release.releaseDate,
             notes: release.notes,
             genre: parseTagList(release.genre),

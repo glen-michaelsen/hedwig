@@ -68,6 +68,7 @@ export type ReleaseInput = {
   title: string;
   kind: "single" | "ep" | "album";
   url: string | null;
+  filesUrl: string | null;
   releaseDate: string | null;
   notes: string | null;
   /** JSON-encoded array of slugs — see lib/press/taxonomy.ts. */
@@ -239,6 +240,7 @@ export async function getRelease(accountId: string, releaseId: string) {
       title: pressRelease.title,
       kind: pressRelease.kind,
       url: pressRelease.url,
+      filesUrl: pressRelease.filesUrl,
       releaseDate: pressRelease.releaseDate,
       notes: pressRelease.notes,
       slug: pressRelease.slug,
@@ -475,6 +477,7 @@ export async function getPublicRelease(slug: string) {
       title: pressRelease.title,
       kind: pressRelease.kind,
       url: pressRelease.url,
+      filesUrl: pressRelease.filesUrl,
       releaseDate: pressRelease.releaseDate,
       notes: pressRelease.notes,
       slug: pressRelease.slug,

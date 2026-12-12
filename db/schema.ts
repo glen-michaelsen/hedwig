@@ -548,6 +548,12 @@ export const pressRelease = sqliteTable(
     publishedAt: integer("published_at", { mode: "timestamp" }),
     /** Smart link, Linkfire, Spotify — whatever they hand out. */
     url: text("url"),
+    /**
+     * A shared folder (Dropbox, Google Drive, WeTransfer…) for material the
+     * musician keeps elsewhere. Shown on the kit beside the uploads, never
+     * instead of them: files uploaded here are still the better experience.
+     */
+    filesUrl: text("files_url"),
     /** YYYY-MM-DD. Kept as text: a release date is a calendar date, and
      *  timezones have no business shifting it by a day. */
     releaseDate: text("release_date"),
@@ -791,7 +797,7 @@ export const kitEvent = sqliteTable(
     /** "" rather than null: a primary key column cannot be nullable. */
     assetId: text("asset_id").notNull().default(""),
     kind: text("kind", {
-      enum: ["view", "play", "download", "photo", "link"],
+      enum: ["view", "play", "download", "photo", "link", "folder"],
     }).notNull(),
     day: text("day").notNull(),
     count: integer("count").notNull().default(0),

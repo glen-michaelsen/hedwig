@@ -11,6 +11,7 @@ import { actionPill, container } from "@/app/_components/ui";
 import { getPublicRelease, listPublicAssets } from "@/lib/dal/press";
 import { formatBytes } from "@/lib/press/assets";
 import { displayName } from "@/lib/press/naming";
+import { filesHost, filesLabel } from "@/lib/press/files-link";
 import { ImageViewer } from "./_components/image-viewer";
 import { PhotoGallery } from "./_components/photo-gallery";
 
@@ -147,6 +148,16 @@ export default async function PublicPressKitPage({
                     Download cover
                   </a>
                 )}
+                {release.filesUrl && (
+                  <TrackedLink
+                    slug={slug}
+                    href={release.filesUrl}
+                    kind="folder"
+                    className={actionPill}
+                  >
+                    {filesLabel(release.filesUrl)}
+                  </TrackedLink>
+                )}
               </div>
             </div>
           </div>
@@ -253,7 +264,30 @@ export default async function PublicPressKitPage({
             </section>
           )}
 
-          {assets.length === 0 && (
+          {/*
+            When everything lives in the shared folder, the folder is the
+            material: a card that says so, rather than "on its way" above a
+            pill that already leads to it.
+          */}
+          {assets.length === 0 && release.filesUrl && (
+            <section className="mt-14 flex flex-col items-center gap-4 rounded-4xl border border-line bg-surface px-6 py-14 text-center">
+              <p className="max-w-md text-sm text-muted text-pretty">
+                The music, photos and other material for this release are in a
+                shared folder
+                {filesHost(release.filesUrl) ? ` on ${filesHost(release.filesUrl)}` : ""}.
+              </p>
+              <TrackedLink
+                slug={slug}
+                href={release.filesUrl}
+                kind="folder"
+                className={actionPill}
+              >
+                Open folder
+              </TrackedLink>
+            </section>
+          )}
+
+          {assets.length === 0 && !release.filesUrl && (
             <p className="mt-14 rounded-4xl border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
               Material for this release is on its way.
             </p>

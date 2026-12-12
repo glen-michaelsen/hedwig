@@ -3,7 +3,7 @@ import { recordKitEvent, type KitEventKind } from "@/lib/dal/kit-stats";
 import { todayIso } from "@/lib/clock";
 import { isProbablyBot } from "@/lib/press/bots";
 
-const KINDS = new Set<KitEventKind>(["play", "download", "photo", "link"]);
+const KINDS = new Set<KitEventKind>(["play", "download", "photo", "link", "folder"]);
 
 /**
  * Events the browser has to report, because they aren't page loads: a track

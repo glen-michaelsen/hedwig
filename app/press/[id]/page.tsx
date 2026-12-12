@@ -241,6 +241,19 @@ export default async function ReleasePage({
                 </a>
               </>
             )}
+            {release.filesUrl && (
+              <>
+                {" · "}
+                <a
+                  href={release.filesUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-brand-700 transition-colors hover:text-brand-600"
+                >
+                  Shared folder
+                </a>
+              </>
+            )}
           </>
         }
         action={
@@ -299,6 +312,7 @@ export default async function ReleasePage({
             downloads={downloads}
             plays={plays}
             published={release.published}
+            hasFolder={Boolean(release.filesUrl)}
           />
         </div>
       </section>

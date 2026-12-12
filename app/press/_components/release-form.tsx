@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import type { ReleaseFormState } from "../actions";
 import {
   ErrorText,
+  FieldError,
   SectionTitle,
   button,
   input,
@@ -21,6 +22,12 @@ import {
   NORDIC_COUNTRIES,
   OTHER_COUNTRIES,
 } from "@/lib/press/taxonomy";
+import {
+  normalizeWebUrl,
+  releaseFieldError,
+  type ReleaseField,
+  type ReleaseFieldErrors,
+} from "@/lib/press/release-fields";
 
 export type ArtistOption = { id: string; name: string };
 
@@ -30,6 +37,7 @@ export type ReleaseDefaults = {
   title?: string;
   kind?: "single" | "ep" | "album";
   url?: string | null;
+  filesUrl?: string | null;
   releaseDate?: string | null;
   notes?: string | null;
   genre?: string[];
@@ -42,6 +50,9 @@ export type ReleaseDefaults = {
 };
 
 const NEW_ARTIST = "__new__";
+
+/** Top to bottom, so a failed save lands on the first field to fix. */
+const FIELD_ORDER: ReleaseField[] = ["newArtist", "title", "releaseDate", "url", "filesUrl"];
 
 type ArtistTags = {
   country: string | null;
@@ -75,6 +86,85 @@ export function ReleaseForm({
     FormData
   >(action, {});
 
+  /*
+   * Fields are checked when you leave them, not while you're still typing
+   * the first time. Once a field has been checked, it's rechecked on every
+   * keystroke, so the red goes away the moment it's fixed.
+   */
+  const [errors, setErrors] = useState<ReleaseFieldErrors>({});
+  const [touched, setTouched] = useState<ReadonlySet<ReleaseField>>(new Set());
+
+  // The server checks again; whatever it finds replaces what's shown.
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    setErrors(state.fieldErrors ?? {});
+  }
+
+  function setFieldError(field: ReleaseField, problem: string | null) {
+    setErrors((current) => {
+      if ((current[field] ?? null) === problem) return current;
+      const next = { ...current };
+      if (problem) next[field] = problem;
+      else delete next[field];
+      return next;
+    });
+  }
+
+  function field(name: ReleaseField, hintId?: string) {
+    const problem = errors[name];
+    const describedBy = [hintId, problem ? `${name}-error` : null].filter(Boolean).join(" ");
+    const isLink = name === "url" || name === "filesUrl";
+    return {
+      "aria-invalid": problem ? true : undefined,
+      "aria-describedby": describedBy || undefined,
+      onChange: (event: { currentTarget: { value: string } }) => {
+        if (touched.has(name) || problem) {
+          setFieldError(name, releaseFieldError(name, event.currentTarget.value));
+        }
+      },
+      onBlur: (event: { currentTarget: { value: string } }) => {
+        const input = event.currentTarget;
+        // "dropbox.com/…" becomes "https://www.dropbox.com/…" in the box,
+        // so what you see is the link that will be saved.
+        if (isLink && input.value.trim()) {
+          const cleaned = normalizeWebUrl(input.value);
+          if (cleaned.ok && cleaned.value !== input.value) input.value = cleaned.value;
+        }
+        setTouched((current) => (current.has(name) ? current : new Set(current).add(name)));
+        setFieldError(name, releaseFieldError(name, input.value));
+      },
+    };
+  }
+
+  /*
+   * Submitted by hand rather than through the form's action: React resets a
+   * form after its action runs, which wiped every field whenever the server
+   * said no. Calling the action ourselves keeps what was typed.
+   */
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    const found: ReleaseFieldErrors = {};
+    for (const name of FIELD_ORDER) {
+      if (name === "newArtist" && artistChoice !== NEW_ARTIST) continue;
+      const problem = releaseFieldError(name, String(data.get(name) ?? ""));
+      if (problem) found[name] = problem;
+    }
+
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      setTouched(new Set(FIELD_ORDER));
+      const first = FIELD_ORDER.find((name) => found[name]);
+      if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
+
+    startTransition(() => formAction(data));
+  }
+
   // With no artists yet there is nothing to pick, so the form opens on the
   // "new artist" field rather than an empty dropdown.
   const [artistChoice, setArtistChoice] = useState(
@@ -93,7 +183,7 @@ export function ReleaseForm({
   const effectiveGender = isEditing ? (defaults?.gender ?? "") : (inherited?.gender ?? "");
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} onSubmit={handleSubmit} noValidate className="space-y-5">
       {defaults?.id && (
         <input type="hidden" name="releaseId" value={defaults.id} />
       )}
@@ -119,13 +209,18 @@ export function ReleaseForm({
         </select>
 
         {artistChoice === NEW_ARTIST && (
-          <input
-            className={`${input} mt-3`}
-            name="newArtist"
-            placeholder="Artist name"
-            aria-label="New artist name"
-            required
-          />
+          <>
+            <input
+              className={`${input} mt-3`}
+              id="newArtist"
+              name="newArtist"
+              placeholder="Artist name"
+              aria-label="New artist name"
+              required
+              {...field("newArtist")}
+            />
+            <FieldError id="newArtist-error">{errors.newArtist}</FieldError>
+          </>
         )}
       </div>
 
@@ -139,7 +234,9 @@ export function ReleaseForm({
           name="title"
           defaultValue={defaults?.title ?? ""}
           required
+          {...field("title")}
         />
+        <FieldError id="title-error">{errors.title}</FieldError>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -169,7 +266,9 @@ export function ReleaseForm({
             name="releaseDate"
             type="date"
             defaultValue={defaults?.releaseDate ?? ""}
+            {...field("releaseDate")}
           />
+          <FieldError id="releaseDate-error">{errors.releaseDate}</FieldError>
         </div>
       </div>
 
@@ -187,7 +286,33 @@ export function ReleaseForm({
           type="url"
           placeholder="https://lnk.to/…"
           defaultValue={defaults?.url ?? ""}
+          {...field("url")}
         />
+        <FieldError id="url-error">{errors.url}</FieldError>
+      </div>
+
+      <div>
+        <label className={label} htmlFor="filesUrl">
+          Shared folder{" "}
+          <span className="font-normal normal-case tracking-normal text-faint">
+            (optional)
+          </span>
+        </label>
+        <input
+          className={input}
+          id="filesUrl"
+          name="filesUrl"
+          type="url"
+          placeholder="https://www.dropbox.com/…"
+          defaultValue={defaults?.filesUrl ?? ""}
+          {...field("filesUrl", "filesUrl-hint")}
+        />
+        <FieldError id="filesUrl-error">{errors.filesUrl}</FieldError>
+        <p id="filesUrl-hint" className="mt-2 text-xs leading-relaxed text-faint">
+          Keep material on Dropbox or Google Drive? Paste the folder link and
+          it shows on your press kit next to the files you upload here. Make
+          sure anyone with the link can open it.
+        </p>
       </div>
 
       <div>

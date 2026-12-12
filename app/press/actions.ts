@@ -20,8 +20,17 @@ import {
   COUNTRIES,
   type TaxonomyOption,
 } from "@/lib/press/taxonomy";
+import {
+  normalizeWebUrl,
+  releaseFieldError,
+  type ReleaseFieldErrors,
+} from "@/lib/press/release-fields";
 
-export type ReleaseFormState = { error?: string };
+export type ReleaseFormState = {
+  error?: string;
+  /** Problems tied to one field, shown under that field. */
+  fieldErrors?: ReleaseFieldErrors;
+};
 
 const KINDS = ["single", "ep", "album"] as const;
 
@@ -70,37 +79,51 @@ async function resolveArtistId(
   if (typed) return dal.ensureArtist(accountId, typed);
 
   const picked = nullable(formData.get("artistId"));
-  return picked;
+  // "+ New artist…" with no name typed is not an artist.
+  return picked === "__new__" ? null : picked;
+}
+
+/** "+ New artist…" picked with the name left empty, or nothing picked at all. */
+function newArtistMissing(formData: FormData): ReleaseFormState {
+  return formData.get("artistId") === "__new__"
+    ? { fieldErrors: { newArtist: "Give the artist a name" } }
+    : { error: "Choose an artist, or add a new one" };
 }
 
 function readRelease(
   formData: FormData,
-): { ok: true; value: Omit<dal.ReleaseInput, "artistId"> } | { ok: false; error: string } {
-  const title = String(formData.get("title") ?? "").trim();
-  if (!title) return { ok: false, error: "The release needs a title" };
+):
+  | { ok: true; value: Omit<dal.ReleaseInput, "artistId"> }
+  | { ok: false; fieldErrors?: ReleaseFieldErrors; error?: string } {
+  const fieldErrors: ReleaseFieldErrors = {};
+  for (const field of ["title", "url", "filesUrl", "releaseDate"] as const) {
+    const problem = releaseFieldError(field, String(formData.get(field) ?? ""));
+    if (problem) fieldErrors[field] = problem;
+  }
+  if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
 
   const kind = String(formData.get("kind") ?? "");
   if (!KINDS.includes(kind as (typeof KINDS)[number])) {
     return { ok: false, error: "Pick single, EP or album" };
   }
 
-  const url = nullable(formData.get("url"));
-  if (url && !z.url().safeParse(url).success) {
-    return { ok: false, error: "Enter a full link, including https://" };
-  }
-
-  const releaseDate = nullable(formData.get("releaseDate"));
-  if (releaseDate && !/^\d{4}-\d{2}-\d{2}$/.test(releaseDate)) {
-    return { ok: false, error: "That release date doesn't look right" };
-  }
+  // Validated above, so these only clean up: "dropbox.com/…" is saved with
+  // its https://, which is what makes it work as a link on the kit.
+  const link = (field: "url" | "filesUrl") => {
+    const raw = nullable(formData.get(field));
+    if (!raw) return null;
+    const result = normalizeWebUrl(raw);
+    return result.ok ? result.value : null;
+  };
 
   return {
     ok: true,
     value: {
-      title,
+      title: String(formData.get("title") ?? "").trim(),
       kind: kind as (typeof KINDS)[number],
-      url,
-      releaseDate,
+      url: link("url"),
+      filesUrl: link("filesUrl"),
+      releaseDate: nullable(formData.get("releaseDate")),
       notes: nullable(formData.get("notes")),
       genre: parseMultiTag(formData, "genre", GENRES, GENRE_MAX),
       mood: parseMultiTag(formData, "mood", MOODS, MOOD_MAX),
@@ -120,10 +143,10 @@ export async function createReleaseAction(
   const account = await requireAccount();
 
   const parsed = readRelease(formData);
-  if (!parsed.ok) return { error: parsed.error };
+  if (!parsed.ok) return { error: parsed.error, fieldErrors: parsed.fieldErrors };
 
   const artistId = await resolveArtistId(account.id, formData);
-  if (!artistId) return { error: "Choose an artist, or add a new one" };
+  if (!artistId) return newArtistMissing(formData);
 
   const id = await dal.createRelease(account.id, { artistId, ...parsed.value });
 
@@ -141,10 +164,10 @@ export async function updateReleaseAction(
   const ownerId = await pressOwnerFor(account, releaseId);
 
   const parsed = readRelease(formData);
-  if (!parsed.ok) return { error: parsed.error };
+  if (!parsed.ok) return { error: parsed.error, fieldErrors: parsed.fieldErrors };
 
   const artistId = await resolveArtistId(ownerId, formData);
-  if (!artistId) return { error: "Choose an artist, or add a new one" };
+  if (!artistId) return newArtistMissing(formData);
 
   await dal.updateRelease(ownerId, releaseId, {
     artistId,

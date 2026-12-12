@@ -43,6 +43,19 @@ function DownloadIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+function FolderIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className}>
+      <path
+        d="M2.8 6A1.5 1.5 0 0 1 4.3 4.5h3.4l1.8 2h6.2a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H4.3a1.5 1.5 0 0 1-1.5-1.5V6Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function LinkOutIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className}>
@@ -107,14 +120,18 @@ const TILES: {
     list: { title: "Most downloaded", empty: "Nothing downloaded yet.", unit: ["download", "downloads"] },
   },
   { kind: "link", label: "Listen clicks", Icon: LinkOutIcon },
+  { kind: "folder", label: "Folder opens", Icon: FolderIcon },
 ];
 
 export function StatTiles({
   totals,
   lists,
+  showFolder,
 }: {
   totals: Record<KitEventKind, number>;
   lists: Partial<Record<KitEventKind, TopItem[]>>;
+  /** The shared-folder tile, for kits that link one (or once did). */
+  showFolder: boolean;
 }) {
   const [openKind, setOpenKind] = useState<KitEventKind | null>(null);
   const openTile = TILES.find((tile) => tile.kind === openKind);
@@ -122,8 +139,10 @@ export function StatTiles({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {TILES.map((tile) => {
+      <div
+        className={`grid grid-cols-2 gap-3 ${showFolder ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}
+      >
+        {TILES.filter((tile) => showFolder || tile.kind !== "folder").map((tile) => {
           const body = (
             <>
               {/* The icon sits in the corner rather than above the number,

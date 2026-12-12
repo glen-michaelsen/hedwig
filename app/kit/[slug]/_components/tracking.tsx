@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  */
 export function sendKitEvent(
   slug: string,
-  kind: "play" | "photo" | "link",
+  kind: "play" | "photo" | "link" | "folder",
   assetId?: string,
 ) {
   try {
@@ -29,11 +29,14 @@ export function TrackedLink({
   slug,
   href,
   className,
+  kind = "link",
   children,
 }: {
   slug: string;
   href: string;
   className?: string;
+  /** "folder" for the shared-folder link, counted apart from listens. */
+  kind?: "link" | "folder";
   children: ReactNode;
 }) {
   return (
@@ -42,7 +45,7 @@ export function TrackedLink({
       target="_blank"
       rel="noreferrer noopener"
       className={className}
-      onClick={() => sendKitEvent(slug, "link")}
+      onClick={() => sendKitEvent(slug, kind)}
     >
       {children}
     </a>

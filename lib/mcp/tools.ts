@@ -136,6 +136,7 @@ export const TOOLS = [
         published: release.published,
         publicUrl: release.published && release.slug ? `${appUrl}/kit/${release.slug}` : null,
         musicUrl: release.url,
+        filesUrl: release.filesUrl,
         city: release.city,
         ...t,
         notes: release.notes,

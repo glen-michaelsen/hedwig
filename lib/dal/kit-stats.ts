@@ -4,7 +4,7 @@ import { coverage, kitEvent, pressRelease, releaseAsset } from "@/db/schema";
 import { newId } from "@/lib/crypto";
 import { getDb } from "@/lib/db";
 
-export type KitEventKind = "view" | "play" | "download" | "photo" | "link";
+export type KitEventKind = "view" | "play" | "download" | "photo" | "link" | "folder";
 
 /**
  * Counters for a public press kit, and the coverage it led to.
@@ -67,6 +67,7 @@ export async function getKitStats(accountId: string, releaseId: string) {
     download: 0,
     photo: 0,
     link: 0,
+    folder: 0,
   };
   for (const row of totals) byKind[row.kind] = row.total;
 

@@ -28,6 +28,7 @@ export function KitStatsPanel({
   downloads,
   plays,
   published,
+  hasFolder,
 }: {
   totals: Record<KitEventKind, number>;
   /** Only the days that saw something; the rest of the window is filled here. */
@@ -37,6 +38,8 @@ export function KitStatsPanel({
   downloads: TopAssetRow[];
   plays: TopAssetRow[];
   published: boolean;
+  /** Whether the kit links a shared folder, so its tile shows. */
+  hasFolder: boolean;
 }) {
   const byDay = new Map<string, Partial<Record<KitEventKind, number>>>();
   for (const row of daily) {
@@ -69,7 +72,7 @@ export function KitStatsPanel({
   });
 
   const busiest = Math.max(1, ...series.map((entry) => entry.total));
-  const nothingYet = (["view", "play", "download", "link"] as const).every(
+  const nothingYet = (["view", "play", "download", "link", "folder"] as const).every(
     (kind) => totals[kind] === 0,
   );
 
@@ -77,6 +80,7 @@ export function KitStatsPanel({
     <Card>
       <StatTiles
         totals={totals}
+        showFolder={hasFolder || totals.folder > 0}
         lists={{
           play: plays.map((row) => ({ id: row.assetId, name: displayName(row), total: row.total })),
           download: downloads.map((row) => ({
