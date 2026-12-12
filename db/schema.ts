@@ -981,6 +981,101 @@ export const ideaVote = sqliteTable(
   ],
 );
 
+/* ------------------------------------------------------------------ *
+ * Site analytics
+ *
+ * Counted without cookies, the way Plausible does it. A visitor is a
+ * hash of a salt, their IP and their browser; the salt is random,
+ * changes every day and is deleted soon after, so once it's gone not
+ * even we can link a hash back to an address or to the day before.
+ * The IP itself is never stored.
+ * ------------------------------------------------------------------ */
+
+/** One random salt per UTC day. Rows older than yesterday are deleted. */
+export const analyticsSalt = sqliteTable("analytics_salt", {
+  day: text("day").primaryKey(),
+  salt: text("salt").notNull(),
+});
+
+/**
+ * One row per page view. Row-level rather than daily counters, because
+ * visits and unique visitors can't be summed from counters.
+ *
+ * A visit (session) is every view from the same visitor with no gap of
+ * more than 30 minutes; `sessionId` is assigned when the view is written.
+ */
+export const pageView = sqliteTable(
+  "page_view",
+  {
+    /** Made by the browser, so the follow-up beacon can find this row. */
+    id: text("id").primaryKey(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    /** YYYY-MM-DD in UTC, for grouping without date maths in SQL. */
+    day: text("day").notNull(),
+    /** Path only, never the query string: preview links carry tokens. */
+    path: text("path").notNull(),
+    /** Set when the path is a published Spotlight article. */
+    spotlightId: text("spotlight_id").references(() => spotlight.id, {
+      onDelete: "set null",
+    }),
+    visitorHash: text("visitor_hash").notNull(),
+    sessionId: text("session_id").notNull(),
+    /** True for the first view of a visit, so entry pages are a filter away. */
+    entry: integer("entry", { mode: "boolean" }).notNull().default(false),
+    /** Host of an outside referrer; null for internal or direct. */
+    referrer: text("referrer"),
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    /** ISO country code from Cloudflare. */
+    country: text("country"),
+    region: text("region"),
+    city: text("city"),
+    device: text("device", { enum: ["mobile", "tablet", "desktop"] }),
+    browser: text("browser"),
+    os: text("os"),
+    /** Time the tab was visible and focused, reported when the reader leaves. */
+    engagedMs: integer("engaged_ms").notNull().default(0),
+    /** Furthest point scrolled, 0 to 100. */
+    scrollDepth: integer("scroll_depth").notNull().default(0),
+  },
+  (t) => [
+    index("page_view_day_idx").on(t.day),
+    index("page_view_visitor_idx").on(t.visitorHash, t.createdAt),
+    index("page_view_spotlight_idx").on(t.spotlightId, t.day),
+  ],
+);
+
+/**
+ * "What do you think about this" under a Spotlight article. One per
+ * browser per article: `voterKey` is the same opaque cookie the Ideas
+ * vote uses (lib/visitor.ts), issued on the first press and never on a
+ * plain read. Pressing another face changes the answer.
+ */
+export const spotlightReaction = sqliteTable(
+  "spotlight_reaction",
+  {
+    spotlightId: text("spotlight_id")
+      .notNull()
+      .references(() => spotlight.id, { onDelete: "cascade" }),
+    voterKey: text("voter_key").notNull(),
+    reaction: text("reaction", { enum: ["love", "great", "meh"] }).notNull(),
+    /** For the per-address cap, as on idea_vote. */
+    ipHash: text("ip_hash"),
+    country: text("country"),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.spotlightId, t.voterKey] }),
+    index("spotlight_reaction_ip_idx").on(t.ipHash, t.createdAt),
+  ],
+);
+
 
 export type Idea = typeof idea.$inferSelect;
 

@@ -65,6 +65,7 @@ export async function DashboardShell({ children }: { children: ReactNode }) {
                 shortcut: { href: "/account/spotlight/board", label: "Spotlight board", icon: "board" },
               },
               { href: "/account/ideas", label: "Ideas", icon: "ideas" },
+              { href: "/account/analytics", label: "Analytics", icon: "analytics" },
             ],
           } satisfies ShellGroup,
         ]

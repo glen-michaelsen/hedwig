@@ -12,6 +12,12 @@ import {
 import { requireAdmin } from "@/lib/auth";
 import { todayIso } from "@/lib/clock";
 import { listSpotlights } from "@/lib/dal/spotlight";
+import {
+  getReactionCounts,
+  getSpotlightViewCounts,
+  sumReactions,
+  type ReactionCounts,
+} from "@/lib/dal/analytics";
 import { computeSpotlightStatus } from "@/lib/spotlight/slug";
 import { CarouselButton } from "./_components/carousel-button";
 import { SpotlightStatusBadge } from "./_components/status-badge";
@@ -30,7 +36,13 @@ function formatDate(value: string | null) {
 
 export default async function AdminSpotlightPage() {
   await requireAdmin("/account/spotlight");
-  const [articles, today] = await Promise.all([listSpotlights(), todayIso()]);
+  const [articles, today, views, reactions] = await Promise.all([
+    listSpotlights(),
+    todayIso(),
+    // Extras: a stats hiccup shouldn't take the list down with it.
+    getSpotlightViewCounts().catch(() => new Map<string, number>()),
+    getReactionCounts().catch(() => new Map()),
+  ]);
   const live = articles.filter(
     (article) =>
       computeSpotlightStatus(article.published, article.releaseDate, today) ===
@@ -109,6 +121,10 @@ export default async function AdminSpotlightPage() {
                     <span className="text-xs text-muted">
                       {formatDate(article.releaseDate) ?? "No date"}
                     </span>
+                    <ArticleNumbers
+                      views={views.get(article.id) ?? 0}
+                      reactions={reactions.get(article.id)}
+                    />
                   </div>
                 </Link>
               </li>
@@ -118,5 +134,27 @@ export default async function AdminSpotlightPage() {
         </Panel>
       )}
     </>
+  );
+}
+
+/** Reads and reactions, all time. Blank until there's something to say. */
+function ArticleNumbers({
+  views,
+  reactions,
+}: {
+  views: number;
+  reactions?: ReactionCounts;
+}) {
+  const answered = reactions ? sumReactions(reactions) : 0;
+  if (views === 0 && answered === 0) return null;
+  return (
+    <span className="text-xs tabular-nums text-faint">
+      {views.toLocaleString("en-GB")} {views === 1 ? "view" : "views"}
+      {reactions && answered > 0 && (
+        <>
+          {" "}· 😍 {reactions.love} 😄 {reactions.great} 😌 {reactions.meh}
+        </>
+      )}
+    </span>
   );
 }

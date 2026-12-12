@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Wordmark, focusable } from "./ui";
 import {
+  AnalyticsIcon,
   BoardIcon,
   HomeIcon,
   IdeasIcon,
@@ -37,6 +38,7 @@ const ICONS = {
   settings: SettingsIcon,
   musicians: MusiciansIcon,
   board: BoardIcon,
+  analytics: AnalyticsIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

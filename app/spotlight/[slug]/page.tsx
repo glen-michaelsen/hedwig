@@ -7,6 +7,7 @@ import { MoreSpotlights } from "./_components/more-spotlights";
 import { DiscoverLinks } from "./_components/discover-links";
 import { getDiscoverPagesForArticle } from "@/lib/discover";
 import { BadgeBox } from "./_components/badge-box";
+import { ReactionBox } from "./_components/reaction-box";
 import { ShareBox } from "./_components/share-box";
 import {
   button,
@@ -23,7 +24,9 @@ import {
   isSpotlightOwner,
   listRelatedSpotlights,
 } from "@/lib/dal/spotlight";
+import { getReaction } from "@/lib/dal/spotlight-reactions";
 import { MAX_RATING } from "@/lib/spotlight/slug";
+import { getVoterKey } from "@/lib/visitor";
 import {
   SPOTLIGHT_AUTHOR,
   authorPath,
@@ -95,6 +98,16 @@ async function canSeeBadges(
   }
 }
 
+/** A side dish like the rest: if it fails, the box just starts blank. */
+async function myReaction(spotlightId: string) {
+  try {
+    const voterKey = await getVoterKey();
+    return voterKey ? await getReaction(spotlightId, voterKey) : null;
+  } catch {
+    return null;
+  }
+}
+
 function previewTokenFrom(value: string | string[] | undefined) {
   return typeof value === "string" ? value : undefined;
 }
@@ -161,7 +174,7 @@ export default async function SpotlightArticlePage({
     ? `${article.headerFocusX}% ${article.headerFocusY}%`
     : "50% 50%";
   const released = formatDate(article.releaseDate);
-  const [related, showBadges, discover] = await Promise.all([
+  const [related, showBadges, discover, reaction] = await Promise.all([
     listRelatedSpotlights(article.id),
     // The badge images only answer for published articles.
     mode === "published" ? canSeeBadges(article, previewToken) : false,
@@ -169,6 +182,9 @@ export default async function SpotlightArticlePage({
     mode === "published"
       ? getDiscoverPagesForArticle(article.id).catch(() => [])
       : [],
+    // What this browser answered before, if it has. Most readers carry no
+    // cookie, so this is usually no query at all.
+    mode === "published" ? myReaction(article.id) : null,
   ]);
 
   // Both are plain YYYY-MM-DD, so a string compare is a date compare — and
@@ -404,6 +420,10 @@ export default async function SpotlightArticlePage({
                 {upcoming ? "Pre-save" : "Listen to"} {article.releaseTitle}
               </a>
             </div>
+          )}
+
+          {mode === "published" && (
+            <ReactionBox slug={article.slug} initial={reaction} />
           )}
 
           <ShareBox title={article.headline} />

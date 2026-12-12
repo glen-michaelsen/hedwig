@@ -99,6 +99,19 @@ export function IdeasIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+export function AnalyticsIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className}>
+      <path
+        d="M4 16.5V11M8 16.5V6.5M12 16.5V9M16 16.5V3.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function SpotlightIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className}>
