@@ -163,7 +163,7 @@ export default async function PublicPressKitPage({
           </div>
 
           {release.notes && (
-            <p className="mt-10 max-w-2xl text-base leading-relaxed text-muted text-pretty">
+            <p className="mt-10 max-w-2xl text-base leading-relaxed text-muted text-pretty whitespace-pre-line">
               {release.notes}
             </p>
           )}

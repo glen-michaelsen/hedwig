@@ -294,7 +294,7 @@ export default async function ReleasePage({
 
       {release.notes && (
         <Card className="mt-6">
-          <p className="text-sm leading-relaxed text-muted text-pretty">
+          <p className="text-sm leading-relaxed text-muted text-pretty whitespace-pre-line">
             {release.notes}
           </p>
         </Card>
