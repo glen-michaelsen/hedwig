@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Hearts } from "@/app/_components/hearts";
 import { focusable } from "@/app/_components/ui";
 import type { SpotlightRow } from "@/lib/dal/spotlight";
+import { SectionLabel } from "./section-label";
 
 const KIND_LABELS = { single: "Single", ep: "EP", album: "Album" } as const;
 
@@ -9,11 +10,9 @@ export function MoreSpotlights({ articles }: { articles: SpotlightRow[] }) {
   if (articles.length === 0) return null;
 
   return (
-    <div className="mt-16 border-t border-line pt-8">
-      <p className="mb-5 text-xs font-semibold uppercase tracking-[0.1em] text-muted">
-        More from Spotlight
-      </p>
-      <div className="grid gap-8 sm:grid-cols-3">
+    <div className="mt-20">
+      <SectionLabel>More from Spotlight</SectionLabel>
+      <div className="mt-6 grid gap-8 sm:grid-cols-3">
         {articles.map((article) => (
           <Link
             key={article.id}

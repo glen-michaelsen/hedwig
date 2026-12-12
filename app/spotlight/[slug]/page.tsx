@@ -422,11 +422,24 @@ export default async function SpotlightArticlePage({
             </div>
           )}
 
-          {mode === "published" && (
-            <ReactionBox slug={article.slug} initial={reaction} />
-          )}
-
-          <ShareBox title={article.headline} />
+          {/*
+            The reader's turn: react, then pass it on. One card, so the two
+            read as the end of the piece rather than two more sections.
+          */}
+          <div className="mt-16 overflow-hidden rounded-4xl border border-line bg-surface shadow-soft">
+            {mode === "published" && (
+              <div className="bg-linear-to-br from-brand-100 via-brand-50/70 to-transparent px-6 py-8 sm:px-10 sm:py-10">
+                <ReactionBox slug={article.slug} initial={reaction} />
+              </div>
+            )}
+            <div
+              className={`px-6 py-7 sm:px-10 sm:py-8 ${
+                mode === "published" ? "border-t border-dashed border-line" : ""
+              }`}
+            >
+              <ShareBox title={article.headline} />
+            </div>
+          </div>
 
           {showBadges && (
             <BadgeBox
@@ -442,7 +455,7 @@ export default async function SpotlightArticlePage({
 
           <MoreSpotlights articles={related} />
 
-          <div className="mt-8">
+          <div className="mt-14">
             <Link
               href="/spotlight"
               className={`text-sm text-muted transition-colors hover:text-foreground ${focusable}`}

@@ -7,6 +7,7 @@ import {
   badgeSize,
   type BadgeVariant,
 } from "@/lib/press/badge-meta";
+import { SectionLabel } from "./section-label";
 
 type Tone = "light" | "dark";
 
@@ -93,11 +94,9 @@ export function BadgeBox({
   }
 
   return (
-    <section id="badges" className="mt-16 scroll-mt-24 border-t border-line pt-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
-        Badge for your website
-      </p>
-      <h2 className="mt-3 text-2xl font-semibold tracking-tight text-balance">
+    <section id="badges" className="mt-20 scroll-mt-24">
+      <SectionLabel>Badge for your website</SectionLabel>
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight text-balance">
         Featured here? Show it off. 🏅
       </h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted text-pretty">

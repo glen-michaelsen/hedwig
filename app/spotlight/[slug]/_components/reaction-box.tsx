@@ -47,15 +47,15 @@ export function ReactionBox({
   }
 
   return (
-    <section className="mt-16 border-t border-line pt-8" aria-labelledby="reaction-title">
+    <section aria-labelledby="reaction-title">
       <h2
         id="reaction-title"
-        className="text-xs font-semibold uppercase tracking-[0.1em] text-muted"
+        className="text-xl font-semibold tracking-tight text-balance sm:text-2xl"
       >
         What do you think about this?
       </h2>
 
-      <div className="mt-4 grid grid-cols-3 gap-2.5 sm:max-w-md">
+      <div className="mt-6 grid grid-cols-3 gap-2.5 sm:max-w-md sm:gap-3">
         {OPTIONS.map((option) => {
           const selected = chosen === option.value;
           return (
@@ -90,7 +90,7 @@ export function ReactionBox({
         })}
       </div>
 
-      <p className="mt-3 min-h-5 text-sm text-muted" aria-live="polite">
+      <p className="mt-4 min-h-5 text-sm text-muted" aria-live="polite">
         {error ?? (chosen ? "Thanks for telling us! 💜" : "")}
       </p>
     </section>
